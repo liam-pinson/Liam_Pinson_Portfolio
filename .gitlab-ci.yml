@@ -44,9 +44,13 @@ deploy:
     - gcloud auth login --cred-file=<(printf '{"type":"external_account","audience":"//iam.googleapis.com/%s","subject_token_type":"urn:ietf:params:oauth:token-type:jwt","token_url":"https://sts.googleapis.com/v1/token","credential_source":{"file":"/tmp/oidc_token.txt"},"service_account_impersonation_url":"https://iamcredentials.googleapis.com/v1/projects/-/serviceAccounts/%s:generateAccessToken"}' "$GCP_WORKLOAD_IDENTITY_PROVIDER" "$GCP_SERVICE_ACCOUNT")
     - gcloud container clusters get-credentials $GKE_CLUSTER --zone $GKE_ZONE --project $GCP_PROJECT_ID
   script:
-    - sed -i "s|image:.*|image: $IMAGE_NAME:$CI_COMMIT_SHORT_SHA|" k8s/deployment.yaml
-    - kubectl apply -f k8s/deployment.yaml
     - kubectl apply -f k8s/service.yaml
     - kubectl apply -f k8s/ingress.yaml
+    - |
+      if kubectl get deployment portfolio-website -n default > /dev/null 2>&1; then
+        kubectl set image deployment/portfolio-website portfolio-website=$IMAGE_NAME:$CI_COMMIT_SHORT_SHA -n default
+      else
+        cat k8s/deployment.yaml | sed "s|image:.*|image: ${IMAGE_NAME}:${CI_COMMIT_SHORT_SHA}|" | kubectl apply -f -
+      fi
   only:
     - main
