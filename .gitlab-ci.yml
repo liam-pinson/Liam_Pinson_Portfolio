@@ -38,8 +38,7 @@ deploy:
     GITLAB_OIDC_TOKEN:
       aud: https://gitlab.com
   before_script:
-    - gcloud components install kubectl --quiet
-    - gcloud components install gke-gcloud-auth-plugin --quiet
+    - apt-get update && apt-get install -y kubectl google-cloud-cli-gke-gcloud-auth-plugin
     - export USE_GKE_GCLOUD_AUTH_PLUGIN=True
     - echo "$GITLAB_OIDC_TOKEN" > /tmp/oidc_token.txt
     - gcloud auth login --cred-file=<(printf '{"type":"external_account","audience":"//iam.googleapis.com/%s","subject_token_type":"urn:ietf:params:oauth:token-type:jwt","token_url":"https://sts.googleapis.com/v1/token","credential_source":{"file":"/tmp/oidc_token.txt"},"service_account_impersonation_url":"https://iamcredentials.googleapis.com/v1/projects/-/serviceAccounts/%s:generateAccessToken"}' "$GCP_WORKLOAD_IDENTITY_PROVIDER" "$GCP_SERVICE_ACCOUNT")
