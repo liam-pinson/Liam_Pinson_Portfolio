@@ -33,11 +33,14 @@ build:
 
 deploy:
   stage: deploy
-  image: google/cloud-sdk:alpine
+  image: google/cloud-sdk:latest
   id_tokens:
     GITLAB_OIDC_TOKEN:
       aud: https://gitlab.com
   before_script:
+    - gcloud components install kubectl --quiet
+    - gcloud components install gke-gcloud-auth-plugin --quiet
+    - export USE_GKE_GCLOUD_AUTH_PLUGIN=True
     - echo "$GITLAB_OIDC_TOKEN" > /tmp/oidc_token.txt
     - gcloud auth login --cred-file=<(printf '{"type":"external_account","audience":"//iam.googleapis.com/%s","subject_token_type":"urn:ietf:params:oauth:token-type:jwt","token_url":"https://sts.googleapis.com/v1/token","credential_source":{"file":"/tmp/oidc_token.txt"},"service_account_impersonation_url":"https://iamcredentials.googleapis.com/v1/projects/-/serviceAccounts/%s:generateAccessToken"}' "$GCP_WORKLOAD_IDENTITY_PROVIDER" "$GCP_SERVICE_ACCOUNT")
     - gcloud container clusters get-credentials $GKE_CLUSTER --zone $GKE_ZONE --project $GCP_PROJECT_ID
