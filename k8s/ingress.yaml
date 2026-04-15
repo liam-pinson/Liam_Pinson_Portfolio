@@ -5,6 +5,7 @@ metadata:
   namespace: default
   annotations:
     kubernetes.io/ingress.global-static-ip-name: portfolio-ip
+    networking.gke.io/managed-certificates: portfolio-managed-cert
 spec:
   rules:
     - host: www.liammartinpinson.com
