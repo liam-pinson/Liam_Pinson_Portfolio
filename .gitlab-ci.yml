@@ -3,7 +3,7 @@ stages:
   - deploy
 
 variables:
-  IMAGE_NAME: gcr.io/$GCP_PROJECT_ID/portfolio-website
+  IMAGE_NAME: us-central1-docker.pkg.dev/$GCP_PROJECT_ID/portfolio-website/portfolio-website
 
 build:
   stage: build
@@ -23,7 +23,7 @@ build:
     # Authenticate with Workload Identity Federation (no key needed)
     - echo "$GITLAB_OIDC_TOKEN" > /tmp/oidc_token.txt
     - gcloud auth login --cred-file=<(printf '{"type":"external_account","audience":"//iam.googleapis.com/%s","subject_token_type":"urn:ietf:params:oauth:token-type:jwt","token_url":"https://sts.googleapis.com/v1/token","credential_source":{"file":"/tmp/oidc_token.txt"},"service_account_impersonation_url":"https://iamcredentials.googleapis.com/v1/projects/-/serviceAccounts/%s:generateAccessToken"}' "$GCP_WORKLOAD_IDENTITY_PROVIDER" "$GCP_SERVICE_ACCOUNT")
-    - gcloud auth configure-docker --quiet
+    - gcloud auth configure-docker us-central1-docker.pkg.dev --quiet
   script:
     - docker build -t $IMAGE_NAME:$CI_COMMIT_SHORT_SHA -t $IMAGE_NAME:latest .
     - docker push $IMAGE_NAME:$CI_COMMIT_SHORT_SHA

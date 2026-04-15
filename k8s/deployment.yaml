@@ -15,7 +15,7 @@ spec:
     spec:
       containers:
         - name: portfolio-website
-          image: gcr.io/liams-portfolio-website/portfolio-website:latest
+          image: us-central1-docker.pkg.dev/liams-portfolio-website/portfolio-website/portfolio-website:latest
           ports:
             - containerPort: 3000
           resources:
