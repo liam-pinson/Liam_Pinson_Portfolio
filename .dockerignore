@@ -1,0 +1,10 @@
+node_modules
+.next
+.git
+*.md
+.env
+.gitignore
+node_modules/
+.next/
+.env
+*.log
